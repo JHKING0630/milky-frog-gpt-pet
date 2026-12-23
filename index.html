@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小奶蛙GPT桌宠 · Milky Frog</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#faf5e8;color:#24463d;font:16px system-ui,sans-serif;text-align:center}main{width:min(92vw,470px);padding:26px 12px}h1{margin:6px 0 0;font-size:28px}small{letter-spacing:.14em}button,a{cursor:pointer;color:inherit;font:inherit;border:0;border-radius:16px;padding:10px;background:#fffefd}button:hover,button[aria-pressed=true],a{background:#215448;color:white}button span{display:block;font-size:12px;opacity:.82}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#frog{display:block;margin:6px auto;width:192px;height:208px;padding:0;background:transparent url(spritesheet.png) no-repeat}a{display:inline-block;margin-top:22px;text-decoration:none;padding:12px 24px}p{font-size:13px;line-height:1.6}
+</style>
+<main><small>MILKY FROG</small><h1>小奶蛙GPT桌宠</h1>
+<button id="frog" aria-label="点击跳跃 Jump"></button>
+<p>移动鼠标看它转头，点一下让它跳起来<br>Move to guide its gaze · Click to jump</p>
+<nav aria-label="动作 Actions"></nav>
+<a href="https://chatgpt.com/s/sharepet_6b2b5f676acc8191a5ce6e8defcf1279" rel="noreferrer" target="_blank">在 ChatGPT 领养 · Adopt</a></main>
+<script>
+const pet=document.querySelector('#frog'),nav=document.querySelector('nav');
+const times=[[280,110,110,140,140,320],...[1,2].map(()=>[120,120,120,120,120,120,120,220]),[140,140,140,280],[140,140,140,140,280],[140,140,140,140,140,140,140,240],[150,150,150,150,150,260],[120,120,120,120,120,220],[150,150,150,150,150,280]];
+let timer,state=0;
+function show(r,c){pet.style.backgroundPosition=(-192*c)+'px '+(-208*r)+'px'}
+function play(r){
+ clearTimeout(timer);state=r;
+ [...nav.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===r)));
+ let i=0;
+ function tick(){show(r,i);const ms=times[r][i++];if(i===times[r].length)i=0;timer=setTimeout(!i&&[3,4,5].includes(r)?()=>play(0):tick,ms)}
+ tick()
+}
+['待机 Idle','向右 Right','向左 Left','招手 Wave','跳跃 Jump','失落 Sad','等待 Wait','工作 Work','检查 Review'].forEach((name,i)=>{
+ const b=document.createElement('button'),[cn,en]=name.split(' '),s=document.createElement('span');
+ b.textContent=cn;s.textContent=en;b.append(s);b.onclick=()=>play(i);nav.append(b)
+});
+pet.onclick=()=>play(4);
+document.addEventListener('pointermove',e=>{
+ if(state!==0||e.pointerType==='touch')return;
+ const rect=pet.getBoundingClientRect(),x=e.clientX-rect.left-96,y=e.clientY-rect.top-80;
+ if(Math.hypot(x,y)<12)return;
+ const d=(Math.round(Math.atan2(x,-y)*8/Math.PI)+16)%16;
+ clearTimeout(timer);show(9+Math.floor(d/8),d%8);timer=setTimeout(()=>play(0),950)
+});
+play(0)
+</script></html>
